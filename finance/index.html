@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3b5bdb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="가계부">
+  <title>가계부</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="prevMonth" aria-label="이전 달">‹</button>
+    <h1 id="monthLabel">2026년 12월</h1>
+    <button class="icon-btn" id="nextMonth" aria-label="다음 달">›</button>
+  </header>
+
+  <main>
+    <!-- 홈 -->
+    <section class="view active" id="view-home">
+      <div class="card hero">
+        <div class="hero-label">이번 달 잔액</div>
+        <div class="hero-amount" id="homeBalance">0원</div>
+        <div class="hero-row">
+          <div><span class="dot income"></span>수입 <strong id="homeIncome">0원</strong></div>
+          <div><span class="dot expense"></span>지출 <strong id="homeExpense">0원</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">총 자산</div>
+        <div class="big" id="homeAssets">0원</div>
+        <ul class="account-list" id="accountList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">예산 사용률</div>
+        <div id="homeBudget"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">최근 내역</span>
+          <button class="link-btn" data-goto="list">전체보기</button>
+        </div>
+        <ul class="tx-list" id="recentList"></ul>
+      </div>
+    </section>
+
+    <!-- 내역 -->
+    <section class="view" id="view-list">
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="메모·카테고리 검색">
+        <div class="seg" id="typeFilter">
+          <button data-type="all" class="on">전체</button>
+          <button data-type="income">수입</button>
+          <button data-type="expense">지출</button>
+        </div>
+      </div>
+      <div id="txGroups"></div>
+    </section>
+
+    <!-- 통계 -->
+    <section class="view" id="view-stats">
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">카테고리별</span>
+          <div class="seg small" id="statsType">
+            <button data-type="expense" class="on">지출</button>
+            <button data-type="income">수입</button>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 42 42" class="donut" id="donut"></svg>
+          <div class="donut-center"><div id="donutTotal">0원</div><small id="donutLabel">총 지출</small></div>
+        </div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">최근 6개월 추이</div>
+        <div class="bars" id="trendBars"></div>
+        <div class="bar-legend"><span><span class="dot income"></span>수입</span><span><span class="dot expense"></span>지출</span></div>
+      </div>
+    </section>
+
+    <!-- 예산 -->
+    <section class="view" id="view-budget">
+      <div class="card">
+        <div class="card-title">월 예산 설정</div>
+        <p class="hint">카테고리별 월 예산을 입력하세요. 비워두면 예산 없음.</p>
+        <div id="budgetForm"></div>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-title">계좌 관리</div>
+        <p class="hint">시작 잔액을 입력하면 총 자산에 반영됩니다.</p>
+        <div id="accountForm"></div>
+        <button class="btn ghost" id="addAccount">+ 계좌 추가</button>
+      </div>
+      <div class="card">
+        <div class="card-title">카테고리</div>
+        <div class="seg small" id="catType">
+          <button data-type="expense" class="on">지출</button>
+          <button data-type="income">수입</button>
+        </div>
+        <div class="chips" id="catChips"></div>
+        <form class="inline-form" id="catForm">
+          <input id="newCat" placeholder="새 카테고리" maxlength="12">
+          <button class="btn">추가</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">데이터</div>
+        <button class="btn ghost" id="exportCsv">CSV 내보내기</button>
+        <button class="btn ghost" id="exportJson">백업 (JSON)</button>
+        <label class="btn ghost file-btn">복원 (JSON)<input type="file" id="importJson" accept="application/json"></label>
+        <button class="btn danger" id="resetAll">전체 초기화</button>
+        <p class="hint">모든 데이터는 이 기기의 브라우저에만 저장됩니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="내역 추가">+</button>
+
+  <nav class="tabbar">
+    <button data-view="home" class="on"><span>🏠</span>홈</button>
+    <button data-view="list"><span>📋</span>내역</button>
+    <button data-view="stats"><span>📊</span>통계</button>
+    <button data-view="budget"><span>🎯</span>예산</button>
+    <button data-view="settings"><span>⚙️</span>설정</button>
+  </nav>
+
+  <!-- 입력 시트 -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <form class="sheet" id="txForm" autocomplete="off">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">내역 추가</h2>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="seg type-seg" id="txType">
+      <button type="button" data-type="expense" class="on">지출</button>
+      <button type="button" data-type="income">수입</button>
+      <button type="button" data-type="transfer">이체</button>
+    </div>
+    <label class="field amount-field">
+      <span>금액</span>
+      <input id="txAmount" inputmode="numeric" placeholder="0" required>
+      <em>원</em>
+    </label>
+    <label class="field"><span>날짜</span><input type="date" id="txDate" required></label>
+    <label class="field" id="catField"><span>카테고리</span><select id="txCategory"></select></label>
+    <label class="field"><span id="accountLabel">계좌</span><select id="txAccount"></select></label>
+    <label class="field hidden" id="toAccountField"><span>받는 계좌</span><select id="txToAccount"></select></label>
+    <label class="field"><span>메모</span><input id="txMemo" maxlength="40" placeholder="선택"></label>
+    <div class="sheet-actions">
+      <button type="button" class="btn danger hidden" id="txDelete">삭제</button>
+      <button type="submit" class="btn primary">저장</button>
+    </div>
+  </form>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
